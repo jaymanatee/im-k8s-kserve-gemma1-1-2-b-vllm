@@ -1,0 +1,17 @@
+NAME     URL   READY   PREV   LATEST   PREVROLLEDOUTREVISION   LATESTREADYREVISION   AGE
+mi-llm         False                                                                 49m
+NAME     URL   READY   PREV   LATEST   PREVROLLEDOUTREVISION   LATESTREADYREVISION   AGE
+mi-llm         False                                                                 50m
+NAME     URL                                                READY   PREV   LATEST   PREVROLLEDOUTREVISION   LATESTREADYREVISION      AGE
+mi-llm   http://mi-llm.kserve-test.35.233.61.243.sslip.io   True           100                              mi-llm-predictor-00005   54m
+NAME                                                 CPU(cores)   MEMORY(bytes)   
+mi-llm-predictor-00005-deployment-79cb77cf6d-vd674   4m           1322Mi          
+NAME                                                 CPU(cores)   MEMORY(bytes)   
+mi-llm-predictor-00005-deployment-79cb77cf6d-vd674   4m           1323Mi          
+{"id":"cbe290e3-e4e3-4e09-a7ef-4abe4ed72786","choices":[{"finish_reason":"length","index":0,"message":{"content":"🛠️ Alibaba Cloud Qwen | Resumen: busca los servicos de un namespace. | Comando: `kubectl get svc -n <namespace>` | Consejo: usa -o=table para ver los servicos de cada namespace.","tool_calls":null,"role":"assistant","function_call":null},"logprobs":null}],"created":1796291700,"model":"mi-llm","system_fingerprint":null,"object":"chat.completion","usage":{"completion_tokens":50,"prompt_tokens":39,"total_tokens":89}}{"id":"4e103a4d-2f14-4f82-a5ac-a4bc720301d9","choices":[{"finish_reason":"length","index":0,"message":{"content":"🛠️ MLOpsBot | Resumen: el pod no está aprobado, lo que significa que hay pruebas, los tests pasan, pero el contenedor no lo es porque el scheduler lo hace. | Comando: `kubectl describe pod <pod>` | Consejo: si el contenedor no lo es porque el scheduler lo hace, lo mejor es que el scheduler lo haga, lo que significa que hay pruebas, los tests pasan, pero el contenedor no lo es porque el scheduler lo hace.","tool_calls":null,"role":"assistant","function_call":null},"logprobs":null}],"created":1796291742,"model":"mi-llm","system_fingerprint":null,"object":"chat.completion","usage":{"completion_tokens":109,"prompt_tokens":43,"total_tokens":152}}NAME                                                 CPU(cores)   MEMORY(bytes)   
+mi-llm-predictor-00005-deployment-79cb77cf6d-vd674   478m         1381Mi          
+Peticion 1: 10.42s, 49 tokens, 4.70 tok/s
+Peticion 2: 8.29s, 49 tokens, 5.91 tok/s
+Peticion 3: 8.07s, 49 tokens, 6.07 tok/s
+Peticion 4: 8.13s, 49 tokens, 6.03 tok/s
+Peticion 5: 8.05s, 49 tokens, 6.08 tok/s

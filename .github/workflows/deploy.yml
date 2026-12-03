@@ -10,6 +10,8 @@ env:
   GKE_CLUSTER: ${{ secrets.GKE_CLUSTER }}
   GKE_LOCATION: ${{ secrets.GKE_LOCATION }}   # zona (europe-west1-b) o región, según cómo creaste el clúster
   ISVC_NAME: mi-llm
+  # Hace que gke-gcloud-auth-plugin use las credenciales de la cuenta de servicio directamente
+  # (sin esto, kubectl falla con "'Credentials' object has no attribute 'private_key_id'")
   CLOUDSDK_CONTAINER_USE_APPLICATION_DEFAULT_CREDENTIALS: "true"
 
 jobs:
