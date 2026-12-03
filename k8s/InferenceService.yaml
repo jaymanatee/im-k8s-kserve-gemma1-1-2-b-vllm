@@ -1,27 +1,29 @@
 apiVersion: serving.kserve.io/v1beta1
 kind: InferenceService
 metadata:
-  name: mi-llm                          # <-- nombre del servicio (cámbialo si quieres)
+  name: mi-llm
   namespace: kserve-test
   annotations:
-    # Knative mata la revisión si no está lista en 10 min (por defecto).
-    # Descargar + cargar un modelo en CPU puede tardar más → damos 30 min.
     serving.knative.dev/progress-deadline: "1800s"
 spec:
   predictor:
-    minReplicas: 1                      # sin scale-to-zero: evita arranques en frío de varios minutos
+    minReplicas: 1
     maxReplicas: 1
-    timeout: 600                        # segundos por petición (la generación en CPU es lenta)
+    timeout: 600
+    volumes:
+      - name: hf-cache
+        emptyDir:
+          sizeLimit: 6Gi
     model:
       modelFormat:
         name: huggingface
       args:
-        - --model_name=mi-llm                         # <-- nombre que usarás en "model" en las peticiones
-        - --model_id=jaymanatee/qwen2.5-0.5b-mlops-es          # <-- tu repo de Hugging Face
+        - --model_name=mi-llm
+        - --model_id=jaymanatee/qwen2.5-0.5b-mlops-es
         - --backend=huggingface
-        - --dtype=float32                             # float16 falla en CPU ("addmm_impl_cpu_" not implemented for 'Half')
-        - --max_model_len=1024                        # limita contexto → menos RAM
-        - --enable_docs_url=True                      # Swagger en /docs
+        - --dtype=float32
+        - --max_model_len=1024
+        - --enable_docs_url=True
       env:
         - name: HF_HOME
           value: /tmp/hf_cache
@@ -35,8 +37,10 @@ spec:
               name: hf-secret
               key: hf_api_token
               optional: false
+      volumeMounts:
+        - name: hf-cache
+          mountPath: /tmp/hf_cache
       resources:
-        # Qwen2.5-0.5B en float32: ~2 GB de pesos, ~3-4 GB de RAM en uso. Cabe en nodos e2-standard-4 (4 vCPU / 16 GB).
         requests:
           cpu: "1500m"
           memory: "4Gi"
@@ -45,7 +49,6 @@ spec:
           cpu: "3"
           memory: "6Gi"
           ephemeral-storage: "8Gi"
-      # Mientras el modelo se descarga/carga, el startupProbe aguanta hasta 60 x 20s = 20 min.
       startupProbe:
         httpGet:
           path: /v2/health/ready
