@@ -1,18 +1,27 @@
 apiVersion: serving.kserve.io/v1beta1
 kind: InferenceService
 metadata:
-  name: huggingface-gemma2
+  name: mi-llm                          # <-- nombre del servicio (cámbialo si quieres)
   namespace: kserve-test
+  annotations:
+    # Knative mata la revisión si no está lista en 10 min (por defecto).
+    # Descargar + cargar un modelo en CPU puede tardar más → damos 30 min.
+    serving.knative.dev/progress-deadline: "1800s"
 spec:
   predictor:
+    minReplicas: 1                      # sin scale-to-zero: evita arranques en frío de varios minutos
+    maxReplicas: 1
+    timeout: 600                        # segundos por petición (la generación en CPU es lenta)
     model:
       modelFormat:
         name: huggingface
       args:
-        - --model_name=gemma2
-        - --model_id=google/gemma-1.1-2b-it
+        - --model_name=mi-llm                         # <-- nombre que usarás en "model" en las peticiones
+        - --model_id=TU_USUARIO_HF/qwen2.5-0.5b-mlops-es          # <-- tu repo de Hugging Face
         - --backend=huggingface
-        - --dtype=bfloat16
+        - --dtype=float32                             # float16 falla en CPU ("addmm_impl_cpu_" not implemented for 'Half')
+        - --max_model_len=1024                        # limita contexto → menos RAM
+        - --enable_docs_url=True                      # Swagger en /docs
       env:
         - name: HF_HOME
           value: /tmp/hf_cache
@@ -23,11 +32,34 @@ spec:
               key: hf_api_token
               optional: false
       resources:
+        # Qwen2.5-0.5B en float32: ~2 GB de pesos, ~3-4 GB de RAM en uso. Cabe en nodos e2-standard-4 (4 vCPU / 16 GB).
         requests:
-          cpu: "4"
-          memory: "16Gi"
-          ephemeral-storage: "8Gi"
+          cpu: "2"
+          memory: "4Gi"
+          ephemeral-storage: "4Gi"
         limits:
-          cpu: "4"
-          memory: "16Gi"
+          cpu: "3"
+          memory: "6Gi"
           ephemeral-storage: "8Gi"
+      # Mientras el modelo se descarga/carga, el startupProbe aguanta hasta 60 x 20s = 20 min.
+      startupProbe:
+        httpGet:
+          path: /v2/health/ready
+          port: 8080
+        periodSeconds: 20
+        failureThreshold: 60
+        timeoutSeconds: 10
+      readinessProbe:
+        httpGet:
+          path: /v2/health/ready
+          port: 8080
+        periodSeconds: 15
+        failureThreshold: 4
+        timeoutSeconds: 10
+      livenessProbe:
+        httpGet:
+          path: /v2/health/live
+          port: 8080
+        periodSeconds: 30
+        failureThreshold: 5
+        timeoutSeconds: 10

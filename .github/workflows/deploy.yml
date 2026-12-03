@@ -4,39 +4,52 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch: {}          # permite lanzarlo a mano desde la pestaña Actions
 
 env:
   GKE_CLUSTER: ${{ secrets.GKE_CLUSTER }}
-  GKE_REGION: ${{ secrets.GKE_REGION }}
+  GKE_LOCATION: ${{ secrets.GKE_LOCATION }}   # zona (europe-west1-b) o región, según cómo creaste el clúster
+  ISVC_NAME: mi-llm
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v3
-    - name: Authenticate with Google Cloud
-      uses: google-github-actions/auth@v3
-      with:
-        credentials_json: ${{ secrets.GCP_SA_KEY }}
-    - uses: "google-github-actions/setup-gcloud@v3"
-      with:
-        install_components: "gke-gcloud-auth-plugin"
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-    - name: Deploy to GKE
-      env:
-        CLOUDSDK_CONTAINER_USE_APPLICATION_DEFAULT_CREDENTIALS: true
-      run: |
-        gcloud container clusters get-credentials $GKE_CLUSTER --region $GKE_REGION
-        kubectl create namespace kserve-test --dry-run=client -o yaml | kubectl apply -f -
-        kubectl apply -f - <<EOF
-        apiVersion: v1
-        kind: Secret
-        metadata:
-            name: hf-secret
-            namespace: kserve-test
-        type: Opaque
-        stringData:
-            hf_api_token: ${{ secrets.HF_TOKEN }}
-        EOF
-        kubectl apply -f k8s/InferenceService.yaml
+      - name: Authenticate with Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - uses: google-github-actions/setup-gcloud@v3
+        with:
+          install_components: "gke-gcloud-auth-plugin"
+
+      - name: Get cluster credentials
+        run: gcloud container clusters get-credentials "$GKE_CLUSTER" --location "$GKE_LOCATION"
+
+      - name: Namespace + Secret
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          kubectl create namespace kserve-test --dry-run=client -o yaml | kubectl apply -f -
+          kubectl -n kserve-test create secret generic hf-secret \
+            --from-literal=hf_api_token="$HF_TOKEN" \
+            --dry-run=client -o yaml | kubectl apply -f -
+
+      - name: Apply InferenceService
+        run: kubectl apply -f k8s/InferenceService.yaml
+
+      - name: Wait until READY (max 30 min)
+        run: |
+          kubectl -n kserve-test wait --for=condition=Ready isvc/$ISVC_NAME --timeout=1800s || true
+          kubectl -n kserve-test get isvc
+          kubectl -n kserve-test get pods -o wide
+
+      - name: Debug info if not ready
+        if: always()
+        run: |
+          kubectl -n kserve-test get events --sort-by=.lastTimestamp | tail -30
+          kubectl -n kserve-test logs -l serving.kserve.io/inferenceservice=$ISVC_NAME -c kserve-container --tail=50 || true
