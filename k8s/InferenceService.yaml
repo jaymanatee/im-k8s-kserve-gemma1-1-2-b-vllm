@@ -25,6 +25,10 @@ spec:
       env:
         - name: HF_HOME
           value: /tmp/hf_cache
+        - name: HF_HUB_DOWNLOAD_TIMEOUT
+          value: "120"
+        - name: HF_HUB_ETAG_TIMEOUT
+          value: "60"
         - name: HF_TOKEN
           valueFrom:
             secretKeyRef:
@@ -34,7 +38,7 @@ spec:
       resources:
         # Qwen2.5-0.5B en float32: ~2 GB de pesos, ~3-4 GB de RAM en uso. Cabe en nodos e2-standard-4 (4 vCPU / 16 GB).
         requests:
-          cpu: "2"
+          cpu: "1500m"
           memory: "4Gi"
           ephemeral-storage: "4Gi"
         limits:
