@@ -14,7 +14,7 @@ Todo lo marcado con `TU_...` hay que sustituirlo. Tiempo total aprox.: 1h30.
 ## PASO 2 — Repositorio GitHub (~5 min)
 1. Fork de https://github.com/juanviz/im-k8s-kserve-gemma1-1-2-b-vllm
 2. Copia encima el contenido de este zip (k8s/, scripts/, notebooks/, .github/, README.md).
-3. En `k8s/InferenceService.yaml` cambia `TU_USUARIO_HF` por tu usuario. **Todavía no hagas push a main** (dispararía el workflow sin clúster).
+3. En `k8s/InferenceService.yaml` cambia `jaymanatee` por tu usuario. **Todavía no hagas push a main** (dispararía el workflow sin clúster).
 
 ## PASO 3 — Clúster GKE (Cloud Shell, ~15 min)
 1. https://console.cloud.google.com → icono `>_` (Cloud Shell).

@@ -17,7 +17,7 @@ spec:
         name: huggingface
       args:
         - --model_name=mi-llm                         # <-- nombre que usarás en "model" en las peticiones
-        - --model_id=TU_USUARIO_HF/qwen2.5-0.5b-mlops-es          # <-- tu repo de Hugging Face
+        - --model_id=jaymanatee/qwen2.5-0.5b-mlops-es          # <-- tu repo de Hugging Face
         - --backend=huggingface
         - --dtype=float32                             # float16 falla en CPU ("addmm_impl_cpu_" not implemented for 'Half')
         - --max_model_len=1024                        # limita contexto → menos RAM

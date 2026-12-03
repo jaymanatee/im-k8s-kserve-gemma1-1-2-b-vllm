@@ -3,7 +3,7 @@
 Equipo: <nombres>
 
 ## 1. Modelo
-- Hugging Face Hub: https://huggingface.co/TU_USUARIO_HF/qwen2.5-0.5b-mlops-es
+- Hugging Face Hub: https://huggingface.co/jaymanatee/qwen2.5-0.5b-mlops-es
 - Modelo base: `Qwen/Qwen2.5-0.5B-Instruct` · Técnica: LoRA (r=16, 8 épocas, Colab T4) fusionado con `merge_and_unload()` (`notebooks/finetune_qwen_lora.ipynb`)
 - Dataset / dominio: asistente MLOps/Kubernetes en español que responde siempre con el formato `🛠️ MLOpsBot | Resumen | Comando | Consejo` (24 ejemplos propios).
 
