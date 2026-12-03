@@ -17,6 +17,15 @@ spec:
     model:
       modelFormat:
         name: huggingface
+      command:
+        - bash
+        - -c
+        - |
+          until python3 -c "from huggingface_hub import snapshot_download; snapshot_download('jaymanatee/qwen2.5-0.5b-mlops-es')"; do
+            echo "Descarga interrumpida, reintentando en 5s..."; sleep 5
+          done
+          export HF_HUB_OFFLINE=1
+          exec python3 -m huggingfaceserver "$0" "$@"
       args:
         - --model_name=mi-llm
         - --model_id=jaymanatee/qwen2.5-0.5b-mlops-es
